@@ -69,7 +69,7 @@ class SessionManagerTest {
     void authServiceUsesOnlyTheInterface() {
         RecordingSessionManager fake = new RecordingSessionManager();
         UserService users = new UserService(new SessionService());
-        AuthService auth = new AuthService(users, fake, new InMemoryNotificationService());
+        AuthService auth = new AuthService(users, fake);
         String userId = users.registerCustomer("Ali Rezai", "ali@x.com", "", "Customer123").getId();
 
         auth.login("ali@x.com", "Customer123");
