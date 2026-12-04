@@ -11,18 +11,18 @@ import org.example.model.exception.AuthenticationException;
 import org.example.model.exception.NotFoundException;
 import org.example.model.exception.ValidationException;
 
-/** Login, logout and password recovery (sessions are opened and closed through SessionService). */
+/** Login, logout and password recovery (sessions are opened and closed through SessionManager). */
 public class AuthService {
 
     private static final long RESET_LINK_MINUTES = 30;
     private static final String RESET_URL = "https://shop.example/reset?token=";
 
     private final UserService userService;
-    private final SessionService sessionService;
+    private final SessionManager sessionService;
     private final NotificationService notificationService;
     private final Map<String, PasswordResetToken> resetTokens = new HashMap<>();
 
-    public AuthService(UserService userService, SessionService sessionService,
+    public AuthService(UserService userService, SessionManager sessionService,
                        NotificationService notificationService) {
         this.userService = userService;
         this.sessionService = sessionService;
