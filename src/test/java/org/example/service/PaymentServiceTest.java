@@ -41,11 +41,13 @@ class PaymentServiceTest {
     @BeforeEach
     void setUp() {
         SessionService sessions = new SessionService();
-        UserService users = new UserService(sessions);
-        products = new ProductService(users);
-        carts = new CartService(users, products);
-        orders = new OrderService(users, carts);
-        inventory = new InventoryService(users, products, products);
+        UserRepository userRepository = new InMemoryUserRepository();
+        AccessGuard access = new AccessService(sessions, userRepository);
+        UserService users = new UserService(userRepository, access);
+        products = new ProductService(access);
+        carts = new CartService(access, products);
+        orders = new OrderService(access, carts);
+        inventory = new InventoryService(access, products, products);
         payments = new PaymentService(orders, inventory);
         gateway = new SimulatedPaymentGateway();
 
@@ -60,7 +62,7 @@ class PaymentServiceTest {
         customerSession = sessions.open(customerId).getId();
         AddressDetails address = AddressDetails.of("Home", "Ali Rezai", "09121234567", "Iran", "Tehran",
                 "Valiasr St 1", "1234567890");
-        addressId = new AddressService(users).addAddress(customerSession, address, true).getId();
+        addressId = new AddressService(access).addAddress(customerSession, address, true).getId();
     }
 
     private ProductDetails details(String name, String categoryId) {

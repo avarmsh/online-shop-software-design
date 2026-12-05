@@ -8,11 +8,11 @@ import org.example.model.exception.ValidationException;
 /** Login and logout (sessions are opened and closed through SessionManager). */
 public class AuthService {
 
-    private final UserService userService;
+    private final UserReader users;
     private final SessionManager sessionService;
 
-    public AuthService(UserService userService, SessionManager sessionService) {
-        this.userService = userService;
+    public AuthService(UserReader users, SessionManager sessionService) {
+        this.users = users;
         this.sessionService = sessionService;
     }
 
@@ -20,7 +20,7 @@ public class AuthService {
         if (identifier == null || identifier.isBlank() || password == null || password.isEmpty()) {
             throw new ValidationException("Email/mobile and password must not be empty");
         }
-        User user = userService.findByIdentifier(identifier)
+        User user = users.findByIdentifier(identifier)
                 .filter(User::isActive)
                 .filter(found -> found.passwordMatches(password))
                 .orElseThrow(() -> new AuthenticationException("Email/mobile or password is wrong"));

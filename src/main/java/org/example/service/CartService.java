@@ -10,18 +10,18 @@ import org.example.model.vo.Quantity;
 /** Keeps the carts and the operations on them. */
 public class CartService implements CartProvider {
 
-    private final UserService userService;
+    private final AccessGuard access;
     private final ProductLookup productLookup;
     private final Map<String, Cart> cartsByCustomer = new HashMap<>();
 
-    public CartService(UserService userService, ProductLookup productLookup) {
-        this.userService = userService;
+    public CartService(AccessGuard access, ProductLookup productLookup) {
+        this.access = access;
         this.productLookup = productLookup;
     }
 
     @Override
     public Cart getCart(String sessionId) {
-        Customer customer = userService.requireCustomer(sessionId);
+        Customer customer = access.requireCustomer(sessionId);
         return cartsByCustomer.computeIfAbsent(customer.getId(), Cart::new);
     }
 

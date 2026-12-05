@@ -13,21 +13,23 @@ import org.example.model.vo.Rating;
 /** Adding reviews (buyers only) and showing public reviews. */
 public class ReviewService {
 
-    private final UserService userService;
+    private final AccessGuard access;
+    private final UserReader users;
     private final ProductLookup productLookup;
     private final PurchaseHistory purchaseHistory;
     private final List<Review> reviews = new ArrayList<>();
     private final IdGenerator ids = new IdGenerator("R");
 
-    public ReviewService(UserService userService, ProductLookup productLookup,
+    public ReviewService(AccessGuard access, UserReader users, ProductLookup productLookup,
                          PurchaseHistory purchaseHistory) {
-        this.userService = userService;
+        this.access = access;
+        this.users = users;
         this.productLookup = productLookup;
         this.purchaseHistory = purchaseHistory;
     }
 
     public Review addReview(String sessionId, String productId, int ratingValue, String comment) {
-        Customer customer = userService.requireCustomer(sessionId);
+        Customer customer = access.requireCustomer(sessionId);
         Product product = productLookup.getProduct(productId);
         if (!purchaseHistory.hasPurchased(customer.getId(), productId)) {
             throw new PurchaseRequiredException();
@@ -43,7 +45,7 @@ public class ReviewService {
         productLookup.getProduct(productId);
         return reviews.stream()
                 .filter(r -> r.getProductId().equals(productId))
-                .map(r -> r.toPublicReview(userService.getById(r.getCustomerId()).displayAlias()))
+                .map(r -> r.toPublicReview(users.getById(r.getCustomerId()).displayAlias()))
                 .toList();
     }
 }

@@ -30,8 +30,10 @@ class ProductServiceTest {
     @BeforeEach
     void setUp() {
         sessions = new SessionService();
-        users = new UserService(sessions);
-        ProductService products = new ProductService(users);
+        UserRepository userRepository = new InMemoryUserRepository();
+        AccessGuard access = new AccessService(sessions, userRepository);
+        users = new UserService(userRepository, access);
+        ProductService products = new ProductService(access);
         lookup = products;
         catalog = products;
         administration = products;

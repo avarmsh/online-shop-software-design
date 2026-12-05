@@ -15,15 +15,15 @@ import org.example.model.vo.OrderItem;
 /** Stock view and changes by the admin, recording sales and the change log. */
 public class InventoryService implements StockControl {
 
-    private final UserService userService;
+    private final AccessGuard access;
     private final ProductLookup productLookup;
     private final ProductAdministration productAdministration;
     private final List<InventoryLogEntry> log = new ArrayList<>();
     private final IdGenerator ids = new IdGenerator("L");
 
-    public InventoryService(UserService userService, ProductLookup productLookup,
+    public InventoryService(AccessGuard access, ProductLookup productLookup,
                             ProductAdministration productAdministration) {
-        this.userService = userService;
+        this.access = access;
         this.productLookup = productLookup;
         this.productAdministration = productAdministration;
     }
@@ -33,7 +33,7 @@ public class InventoryService implements StockControl {
     }
 
     public InventoryLogEntry changeStock(String sessionId, String productId, int change) {
-        Admin admin = userService.requireAdmin(sessionId);
+        Admin admin = access.requireAdmin(sessionId);
         return applyChange(productId, change, StockChangeReason.ADMIN_CHANGE, admin.getId());
     }
 
@@ -67,7 +67,7 @@ public class InventoryService implements StockControl {
     }
 
     public List<InventoryLogEntry> getLog(String sessionId) {
-        userService.requireAdmin(sessionId);
+        access.requireAdmin(sessionId);
         return Collections.unmodifiableList(log);
     }
 

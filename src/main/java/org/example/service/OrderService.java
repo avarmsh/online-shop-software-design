@@ -16,18 +16,18 @@ import org.example.model.exception.NotFoundException;
 /** Placing orders, order history and the admin's view of orders. */
 public class OrderService implements OrderLookup, PurchaseHistory {
 
-    private final UserService userService;
+    private final AccessGuard access;
     private final CartProvider cartProvider;
     private final Map<String, Order> orders = new LinkedHashMap<>();
     private final IdGenerator ids = new IdGenerator("O");
 
-    public OrderService(UserService userService, CartProvider cartProvider) {
-        this.userService = userService;
+    public OrderService(AccessGuard access, CartProvider cartProvider) {
+        this.access = access;
         this.cartProvider = cartProvider;
     }
 
     public Cart verifyCartReadyForCheckout(String sessionId) {
-        userService.requireCustomer(sessionId);
+        access.requireCustomer(sessionId);
         Cart cart = cartProvider.getCart(sessionId);
         cart.ensureReadyForCheckout();
         return cart;
@@ -35,7 +35,7 @@ public class OrderService implements OrderLookup, PurchaseHistory {
 
     public Order checkout(String sessionId, String addressId) {
         Cart cart = verifyCartReadyForCheckout(sessionId);
-        Customer customer = userService.requireCustomer(sessionId);
+        Customer customer = access.requireCustomer(sessionId);
         Address address = customer.getAddressBook().get(addressId);
         Order order = Order.place(ids.next(), cart, address.getDetails(), LocalDateTime.now());
         orders.put(order.getId(), order);
@@ -44,13 +44,13 @@ public class OrderService implements OrderLookup, PurchaseHistory {
     }
 
     public List<Order> getOrdersOf(String sessionId) {
-        Customer customer = userService.requireCustomer(sessionId);
+        Customer customer = access.requireCustomer(sessionId);
         return orders.values().stream().filter(o -> o.belongsTo(customer.getId())).toList();
     }
 
     @Override
     public Order getOrderOf(String sessionId, String orderId) {
-        Customer customer = userService.requireCustomer(sessionId);
+        Customer customer = access.requireCustomer(sessionId);
         Order order = getOrder(orderId);
         if (!order.belongsTo(customer.getId())) {
             throw new AccessDeniedException("You can only see your own orders");
@@ -67,7 +67,7 @@ public class OrderService implements OrderLookup, PurchaseHistory {
     }
 
     public List<Order> getAllOrders(String sessionId, Optional<OrderStatus> statusFilter) {
-        userService.requireAdmin(sessionId);
+        access.requireAdmin(sessionId);
         return orders.values().stream()
                 .filter(o -> statusFilter.map(status -> o.getStatus() == status).orElse(true))
                 .toList();
@@ -75,7 +75,7 @@ public class OrderService implements OrderLookup, PurchaseHistory {
 
     @Override
     public Order getOrderForAdmin(String sessionId, String orderId) {
-        userService.requireAdmin(sessionId);
+        access.requireAdmin(sessionId);
         return getOrder(orderId);
     }
 

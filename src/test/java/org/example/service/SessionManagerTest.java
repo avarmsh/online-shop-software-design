@@ -68,8 +68,9 @@ class SessionManagerTest {
     @DisplayName("AuthService works with any SessionManager")
     void authServiceUsesOnlyTheInterface() {
         RecordingSessionManager fake = new RecordingSessionManager();
-        UserService users = new UserService(new SessionService());
-        AuthService auth = new AuthService(users, fake);
+        InMemoryUserRepository repository = new InMemoryUserRepository();
+        UserService users = new UserService(repository, new AccessService(new SessionService(), repository));
+        AuthService auth = new AuthService(repository, fake);
         String userId = users.registerCustomer("Ali Rezai", "ali@x.com", "", "Customer123").getId();
 
         auth.login("ali@x.com", "Customer123");

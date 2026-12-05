@@ -127,7 +127,8 @@ public class ShoppingCli {
     }
 
     private void chooseSimulatedAnswer() {
-        if (services.gateway() instanceof GatewaySimulation simulation) {
+        if (services.simulation().isPresent()) {
+            GatewaySimulation simulation = services.simulation().get();
             io.choose("Simulated gateway answer:", simulation.scenarios(), String::toString)
                     .ifPresent(simulation::selectScenario);
         }

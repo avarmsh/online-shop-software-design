@@ -42,12 +42,12 @@ import org.junit.jupiter.api.Test;
 class ScenarioCheckTest {
 
     private static final String PASSWORD = "Passw0rdX";
-
     private SessionService sessions;
     private UserService users;
     private InMemoryNotificationService notifications;
     private AuthService auth;
     private PasswordResetService passwordReset;
+    private AccessGuard access;
     private AddressService addresses;
     private ProductService products;
     private CartService carts;
@@ -64,17 +64,19 @@ class ScenarioCheckTest {
     @BeforeEach
     void setUp() {
         sessions = new SessionService();
-        users = new UserService(sessions);
+        UserRepository userRepository = new InMemoryUserRepository();
+        access = new AccessService(sessions, userRepository);
+        users = new UserService(userRepository, access);
         notifications = new InMemoryNotificationService();
-        auth = new AuthService(users, sessions);
-        passwordReset = new PasswordResetService(users, notifications);
-        addresses = new AddressService(users);
-        products = new ProductService(users);
-        carts = new CartService(users, products);
-        orders = new OrderService(users, carts);
-        inventory = new InventoryService(users, products, products);
+        auth = new AuthService(userRepository, sessions);
+        passwordReset = new PasswordResetService(userRepository, notifications);
+        addresses = new AddressService(access);
+        products = new ProductService(access);
+        carts = new CartService(access, products);
+        orders = new OrderService(access, carts);
+        inventory = new InventoryService(access, products, products);
         payments = new PaymentService(orders, inventory);
-        reviews = new ReviewService(users, products, orders);
+        reviews = new ReviewService(access, userRepository, products, orders);
         gateway = new SimulatedPaymentGateway();
 
         users.registerAdmin("Shop Admin", "admin@shop.com", "", "Admin12345");
@@ -83,7 +85,6 @@ class ScenarioCheckTest {
         laptop = products.createProduct(adminSession, details("Laptop", 1000, 5, categoryId));
         phone = products.createProduct(adminSession, details("Phone", 500, 10, categoryId));
     }
-
     // ---------- helpers ----------
 
     private ProductDetails details(String name, long price, int stock, String categoryId) {
