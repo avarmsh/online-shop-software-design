@@ -81,8 +81,7 @@ class ScenarioCheckTest {
 
         users.registerAdmin("Shop Admin", "admin@shop.com", "", "Admin12345");
         adminSession = auth.login("admin@shop.com", "Admin12345").getId();
-        String categoryId = products.createCategory("Digital").getId();
-        laptop = products.createProduct(adminSession, details("Laptop", 1000, 5, categoryId));
+        String categoryId = products.createCategory(adminSession, "Digital").getId();        laptop = products.createProduct(adminSession, details("Laptop", 1000, 5, categoryId));
         phone = products.createProduct(adminSession, details("Phone", 500, 10, categoryId));
     }
     // ---------- helpers ----------

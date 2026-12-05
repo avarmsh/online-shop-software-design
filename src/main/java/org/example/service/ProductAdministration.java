@@ -8,8 +8,7 @@ import org.example.model.vo.ProductDetails;
 /** Management side of the catalog: what only the admin side needs. */
 public interface ProductAdministration {
 
-    // TODO: createCategory has no admin check yet; fix it in a separate "fix:" commit.
-    Category createCategory(String name);
+    Category createCategory(String sessionId, String name);
 
     Product createProduct(String sessionId, ProductDetails details);
 

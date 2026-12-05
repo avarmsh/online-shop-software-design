@@ -53,8 +53,7 @@ class PaymentServiceTest {
 
         User admin = users.registerAdmin("Shop Admin", "admin@shop.com", "", "Admin12345");
         adminSession = sessions.open(admin.getId()).getId();
-        String categoryId = products.createCategory("Digital").getId();
-        laptop = products.createProduct(adminSession, details("Laptop", categoryId));
+        String categoryId = products.createCategory(adminSession, "Digital").getId();        laptop = products.createProduct(adminSession, details("Laptop", categoryId));
         phone = products.createProduct(adminSession, details("Phone", categoryId));
 
         User customer = users.registerCustomer("Ali Rezai", "ali@x.com", "", "Passw0rdX");

@@ -22,11 +22,11 @@ final class SampleData {
         var admin = users.registerAdmin("Shop Admin", ADMIN_ID_HINT, "", "Admin12345");
         users.registerCustomer("Sample Customer", CUSTOMER_ID_HINT, "", "Customer123");
 
-        Category digital = products.createCategory("Digital");
-        Category home = products.createCategory("Home");
-        Category books = products.createCategory("Books");
-
         String adminSession = sessions.open(admin.getId()).getId();
+        Category digital = products.createCategory(adminSession, "Digital");
+        Category home = products.createCategory(adminSession, "Home");
+        Category books = products.createCategory(adminSession, "Books");
+
         add(products, adminSession, "Laptop Pro 15", "15 inch laptop, 16GB RAM", "Acme", 45_000_000, 5, digital);
         add(products, adminSession, "Smartphone X", "6.5 inch smartphone", "Nova", 20_000_000, 10, digital);
         add(products, adminSession, "Wireless Headphones", "Noise cancelling headphones", "Nova", 3_500_000, 20, digital);

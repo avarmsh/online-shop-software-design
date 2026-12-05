@@ -8,6 +8,7 @@ import java.util.List;
 import org.example.model.entity.Product;
 import org.example.model.entity.User;
 import org.example.model.exception.AccessDeniedException;
+import org.example.model.exception.AuthenticationException;
 import org.example.model.exception.NotFoundException;
 import org.example.model.vo.Money;
 import org.example.model.vo.ProductDetails;
@@ -40,7 +41,7 @@ class ProductServiceTest {
 
         User admin = users.registerAdmin("Shop Admin", "admin@shop.com", "", "Admin12345");
         adminSession = sessions.open(admin.getId()).getId();
-        categoryId = administration.createCategory("Digital").getId();
+        categoryId = administration.createCategory(adminSession, "Digital").getId();
         laptop = administration.createProduct(adminSession, details("Laptop"));
     }
 
@@ -71,5 +72,31 @@ class ProductServiceTest {
 
         assertThrows(AccessDeniedException.class,
                 () -> administration.createProduct(customerSession, details("Phone")));
+    }
+
+    @Test
+    void customerCannotCreateCategory() {
+        User customer = users.registerCustomer("Ali Rezai", "ali@x.com", "", "Passw0rdX");
+        String customerSession = sessions.open(customer.getId()).getId();
+
+        assertThrows(AccessDeniedException.class, () -> administration.createCategory(customerSession, "Toys"));
+        assertEquals(1, catalog.getActiveCategories().size());
+    }
+
+    @Test
+    void loggedOutUserCannotCreateCategory() {
+        sessions.end(adminSession);
+
+        assertThrows(AuthenticationException.class, () -> administration.createCategory(adminSession, "Toys"));
+        assertThrows(AuthenticationException.class, () -> administration.createCategory(null, "Toys"));
+        assertEquals(1, catalog.getActiveCategories().size());
+    }
+
+    @Test
+    void adminCanCreateCategory() {
+        String newId = administration.createCategory(adminSession, "Toys").getId();
+
+        assertEquals("Toys", catalog.getCategory(newId).getName());
+        assertEquals(2, catalog.getActiveCategories().size());
     }
 }

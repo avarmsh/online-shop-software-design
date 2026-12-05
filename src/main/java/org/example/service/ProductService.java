@@ -76,7 +76,8 @@ public class ProductService implements ProductCatalog, ProductAdministration {
     }
 
     @Override
-    public Category createCategory(String name) {
+    public Category createCategory(String sessionId, String name) {
+        access.requireAdmin(sessionId);
         Category category = new Category(categoryIds.next(), name);
         categories.put(category.getId(), category);
         return category;
