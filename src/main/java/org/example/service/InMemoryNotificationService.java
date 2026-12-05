@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 /** A test implementation that keeps the messages in memory. */
-public class InMemoryNotificationService implements NotificationService {
+public class InMemoryNotificationService implements NotificationService, SentMessageLog {
 
     private final List<String> messages = new ArrayList<>();
 

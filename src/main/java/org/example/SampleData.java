@@ -4,7 +4,7 @@ import org.example.model.entity.Category;
 import org.example.model.entity.Product;
 import org.example.model.vo.Money;
 import org.example.model.vo.ProductDetails;
-import org.example.service.ProductService;
+import org.example.service.ProductAdministration;
 import org.example.service.SessionService;
 import org.example.service.UserService;
 
@@ -18,7 +18,7 @@ final class SampleData {
     private SampleData() {
     }
 
-    static void load(UserService users, SessionService sessions, ProductService products) {
+    static void load(UserService users, SessionService sessions, ProductAdministration products) {
         var admin = users.registerAdmin("Shop Admin", ADMIN_ID_HINT, "", "Admin12345");
         users.registerCustomer("Sample Customer", CUSTOMER_ID_HINT, "", "Customer123");
 
@@ -36,7 +36,7 @@ final class SampleData {
         sessions.end(adminSession);
     }
 
-    private static Product add(ProductService products, String adminSession, String name, String description,
+    private static Product add(ProductAdministration products, String adminSession, String name, String description,
                                String brand, long price, int stock, Category category) {
         String image = IMAGE_BASE_URL + name.toLowerCase().replace(' ', '-') + ".jpg";
         return products.createProduct(adminSession, new ProductDetails(name, description, brand,
