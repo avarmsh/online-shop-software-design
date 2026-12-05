@@ -34,7 +34,7 @@ public final class Main {
         CartService carts = new CartService(users, products);
         OrderService orders = new OrderService(users, carts);
         InventoryService inventory = new InventoryService(users, products, products);
-        PaymentService payments = new PaymentService(orders, products, inventory);
+        PaymentService payments = new PaymentService(orders, inventory);
         ReviewService reviews = new ReviewService(users, products, orders);
 
         SampleData.load(users, sessions, products);

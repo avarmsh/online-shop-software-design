@@ -9,10 +9,11 @@ import org.example.model.entity.InventoryLogEntry;
 import org.example.model.entity.Product;
 import org.example.model.enums.StockChangeReason;
 import org.example.model.exception.InsufficientStockException;
+import org.example.model.exception.NegativeStockException;
 import org.example.model.vo.OrderItem;
 
 /** Stock view and changes by the admin, recording sales and the change log. */
-public class InventoryService {
+public class InventoryService implements StockControl {
 
     private final UserService userService;
     private final ProductLookup productLookup;
@@ -37,6 +38,7 @@ public class InventoryService {
     }
 
     /** Rejects the payment before the gateway if any item is no longer in stock. */
+    @Override
     public void ensureAvailable(List<OrderItem> items) {
         for (OrderItem item : items) {
             Product product = productLookup.getProduct(item.productId());
@@ -46,9 +48,21 @@ public class InventoryService {
         }
     }
 
+    @Override
     public void recordSale(String orderId, List<OrderItem> items) {
+        // Check every item first, so a failure cannot leave only some of them changed.
+        for (OrderItem item : items) {
+            Product product = productLookup.getProduct(item.productId());
+            if (product.getStock() < item.quantity().value()) {
+                throw new NegativeStockException(product.getStock(), -item.quantity().value());
+            }
+        }
         for (OrderItem item : items) {
             applyChange(item.productId(), -item.quantity().value(), StockChangeReason.SALE, orderId);
+        }
+        for (OrderItem item : items) {
+            Product product = productLookup.getProduct(item.productId());
+            product.recordSale(item.quantity());
         }
     }
 

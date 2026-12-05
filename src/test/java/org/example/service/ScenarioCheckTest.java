@@ -73,7 +73,7 @@ class ScenarioCheckTest {
         carts = new CartService(users, products);
         orders = new OrderService(users, carts);
         inventory = new InventoryService(users, products, products);
-        payments = new PaymentService(orders, products, inventory);
+        payments = new PaymentService(orders, inventory);
         reviews = new ReviewService(users, products, orders);
         gateway = new SimulatedPaymentGateway();
 

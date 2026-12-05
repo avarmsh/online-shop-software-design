@@ -15,24 +15,25 @@ public class ReviewService {
 
     private final UserService userService;
     private final ProductLookup productLookup;
-    private final OrderService orderService;
+    private final PurchaseHistory purchaseHistory;
     private final List<Review> reviews = new ArrayList<>();
     private final IdGenerator ids = new IdGenerator("R");
 
-    public ReviewService(UserService userService, ProductLookup productLookup, OrderService orderService) {
+    public ReviewService(UserService userService, ProductLookup productLookup,
+                         PurchaseHistory purchaseHistory) {
         this.userService = userService;
         this.productLookup = productLookup;
-        this.orderService = orderService;
+        this.purchaseHistory = purchaseHistory;
     }
 
     public Review addReview(String sessionId, String productId, int ratingValue, String comment) {
         Customer customer = userService.requireCustomer(sessionId);
         Product product = productLookup.getProduct(productId);
-        Review review = new Review(ids.next(), productId, customer.getId(), Rating.of(ratingValue), comment,
-                LocalDateTime.now());
-        if (!orderService.hasPurchased(customer.getId(), productId)) {
+        if (!purchaseHistory.hasPurchased(customer.getId(), productId)) {
             throw new PurchaseRequiredException();
         }
+        Review review = new Review(ids.next(), productId, customer.getId(), Rating.of(ratingValue), comment,
+                LocalDateTime.now());
         reviews.add(review);
         product.recordRating(review.getRating());
         return review;

@@ -9,7 +9,6 @@ import org.example.model.entity.Product;
 import org.example.model.enums.ProductSortOption;
 import org.example.model.exception.NotFoundException;
 import org.example.model.exception.ValidationException;
-import org.example.model.vo.OrderItem;
 import org.example.model.vo.ProductDetails;
 import org.example.model.vo.ProductFilter;
 
@@ -129,10 +128,6 @@ public class ProductService implements ProductCatalog, ProductAdministration {
             throw new NotFoundException("Category", String.valueOf(categoryId));
         }
         return category;
-    }
-
-    public void recordSales(List<OrderItem> items) {
-        items.forEach(item -> getProduct(item.productId()).recordSale(item.quantity()));
     }
 
     /** A product is listed when it and its category are active. */

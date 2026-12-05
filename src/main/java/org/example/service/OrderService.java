@@ -14,21 +14,21 @@ import org.example.model.exception.AccessDeniedException;
 import org.example.model.exception.NotFoundException;
 
 /** Placing orders, order history and the admin's view of orders. */
-public class OrderService {
+public class OrderService implements OrderLookup, PurchaseHistory {
 
     private final UserService userService;
-    private final CartService cartService;
+    private final CartProvider cartProvider;
     private final Map<String, Order> orders = new LinkedHashMap<>();
     private final IdGenerator ids = new IdGenerator("O");
 
-    public OrderService(UserService userService, CartService cartService) {
+    public OrderService(UserService userService, CartProvider cartProvider) {
         this.userService = userService;
-        this.cartService = cartService;
+        this.cartProvider = cartProvider;
     }
 
     public Cart verifyCartReadyForCheckout(String sessionId) {
         userService.requireCustomer(sessionId);
-        Cart cart = cartService.getCart(sessionId);
+        Cart cart = cartProvider.getCart(sessionId);
         cart.ensureReadyForCheckout();
         return cart;
     }
@@ -39,7 +39,7 @@ public class OrderService {
         Address address = customer.getAddressBook().get(addressId);
         Order order = Order.place(ids.next(), cart, address.getDetails(), LocalDateTime.now());
         orders.put(order.getId(), order);
-        cartService.clearCart(sessionId);
+        cartProvider.clearCart(sessionId);
         return order;
     }
 
@@ -48,6 +48,7 @@ public class OrderService {
         return orders.values().stream().filter(o -> o.belongsTo(customer.getId())).toList();
     }
 
+    @Override
     public Order getOrderOf(String sessionId, String orderId) {
         Customer customer = userService.requireCustomer(sessionId);
         Order order = getOrder(orderId);
@@ -57,6 +58,7 @@ public class OrderService {
         return order;
     }
 
+    @Override
     public boolean hasPurchased(String customerId, String productId) {
         return orders.values().stream()
                 .anyMatch(o -> o.belongsTo(customerId)
@@ -71,6 +73,7 @@ public class OrderService {
                 .toList();
     }
 
+    @Override
     public Order getOrderForAdmin(String sessionId, String orderId) {
         userService.requireAdmin(sessionId);
         return getOrder(orderId);
