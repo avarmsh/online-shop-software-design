@@ -27,6 +27,7 @@ class PasswordResetServiceTest {
         }
     }
 
+    private UserRepository repository;
     private UserService users;
     private SenderOnly sender;
     private PasswordResetService passwordReset;
@@ -34,9 +35,10 @@ class PasswordResetServiceTest {
 
     @BeforeEach
     void setUp() {
-        users = new UserService(new SessionService());
+        repository = new InMemoryUserRepository();
+        users = new UserService(repository, new AccessService(new SessionService(), repository));
         sender = new SenderOnly();
-        passwordReset = new PasswordResetService(users, sender);
+        passwordReset = new PasswordResetService(repository, sender);
         userId = users.registerCustomer("Ali Rezai", "ali@x.com", "", "Customer123").getId();
     }
 
@@ -65,6 +67,6 @@ class PasswordResetServiceTest {
         assertThrows(ValidationException.class, () -> passwordReset.resetPassword(null, "NewPass123"));
         assertThrows(ValidationException.class, () -> passwordReset.resetPassword("  ", "NewPass123"));
         assertThrows(ValidationException.class, () -> passwordReset.resetPassword("no-such-token", "NewPass123"));
-        assertTrue(users.getById(userId).passwordMatches("Customer123"));
+        assertTrue(repository.getById(userId).passwordMatches("Customer123"));
     }
 }

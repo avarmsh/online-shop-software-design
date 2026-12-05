@@ -30,7 +30,7 @@ public class AuthCli {
         String identifier = io.prompt("Email or mobile number");
         String password = io.prompt("Password");
         Session session = services.auth().login(identifier, password);
-        User user = services.users().requireLoggedIn(session.getId());
+        User user = services.access().requireLoggedIn(session.getId());
         context.start(session.getId(), user.getFullName(), user.getRole());
         io.println("Welcome, " + user.getFullName() + "!");
     }

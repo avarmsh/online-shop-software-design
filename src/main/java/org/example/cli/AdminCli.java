@@ -28,7 +28,7 @@ public class AdminCli {
 
     /** The service checks the role, so a customer gets AccessDeniedException here. */
     public void openAdminPage() {
-        services.users().requireAdmin(context.sessionId());
+        services.access().requireAdmin(context.sessionId());
         new Menu("Admin page", "Back")
                 .add("Show stock", this::showStock)
                 .add("Change stock", this::changeStock)

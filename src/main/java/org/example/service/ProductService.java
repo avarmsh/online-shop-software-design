@@ -17,14 +17,14 @@ public class ProductService implements ProductCatalog, ProductAdministration {
 
     private static final int MAX_SEARCH_LENGTH = 100;
 
-    private final UserService userService;
+    private final AccessGuard access;
     private final Map<String, Product> products = new LinkedHashMap<>();
     private final Map<String, Category> categories = new LinkedHashMap<>();
     private final IdGenerator productIds = new IdGenerator("P");
     private final IdGenerator categoryIds = new IdGenerator("C");
 
-    public ProductService(UserService userService) {
-        this.userService = userService;
+    public ProductService(AccessGuard access) {
+        this.access = access;
     }
 
     @Override
@@ -76,7 +76,8 @@ public class ProductService implements ProductCatalog, ProductAdministration {
     }
 
     @Override
-    public Category createCategory(String name) {
+    public Category createCategory(String sessionId, String name) {
+        access.requireAdmin(sessionId);
         Category category = new Category(categoryIds.next(), name);
         categories.put(category.getId(), category);
         return category;
@@ -84,7 +85,7 @@ public class ProductService implements ProductCatalog, ProductAdministration {
 
     @Override
     public Product createProduct(String sessionId, ProductDetails details) {
-        userService.requireAdmin(sessionId);
+        access.requireAdmin(sessionId);
         getCategory(details.categoryId());
         Product product = new Product(productIds.next(), details, LocalDateTime.now());
         products.put(product.getId(), product);
@@ -93,7 +94,7 @@ public class ProductService implements ProductCatalog, ProductAdministration {
 
     @Override
     public Product updateProduct(String sessionId, String productId, ProductDetails details) {
-        userService.requireAdmin(sessionId);
+        access.requireAdmin(sessionId);
         getCategory(details.categoryId());
         Product product = getProduct(productId);
         product.update(details);
@@ -102,13 +103,13 @@ public class ProductService implements ProductCatalog, ProductAdministration {
 
     @Override
     public void deactivateProduct(String sessionId, String productId) {
-        userService.requireAdmin(sessionId);
+        access.requireAdmin(sessionId);
         getProduct(productId).deactivate();
     }
 
     @Override
     public List<Product> getAllProducts(String sessionId) {
-        userService.requireAdmin(sessionId);
+        access.requireAdmin(sessionId);
         return List.copyOf(products.values());
     }
 
