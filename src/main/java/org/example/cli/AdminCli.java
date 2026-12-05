@@ -23,7 +23,7 @@ public class AdminCli {
         this.io = io;
         this.services = services;
         this.context = context;
-        this.texts = new ProductTexts(services.products());
+        this.texts = new ProductTexts(services.catalog());
     }
 
     /** The service checks the role, so a customer gets AccessDeniedException here. */
@@ -68,30 +68,30 @@ public class AdminCli {
         Optional<Category> category = chooseCategory();
         if (category.isPresent()) {
             ProductDetails details = readProductDetails(Optional.empty(), category.get());
-            Product product = services.products().createProduct(context.sessionId(), details);
+            Product product = services.productAdmin().createProduct(context.sessionId(), details);
             io.println("Product created with id " + product.getId() + ".");
         }
     }
 
     private void editProduct() {
         Optional<Product> product = io.choose("Edit which product?",
-                services.products().getAllProducts(context.sessionId()), texts::adminLine);
+                services.productAdmin().getAllProducts(context.sessionId()), texts::adminLine);
         if (product.isEmpty()) {
             return;
         }
         Optional<Category> category = chooseCategory();
         if (category.isPresent()) {
             ProductDetails details = readProductDetails(Optional.of(product.get().getDetails()), category.get());
-            services.products().updateProduct(context.sessionId(), product.get().getId(), details);
+            services.productAdmin().updateProduct(context.sessionId(), product.get().getId(), details);
             io.println("The product was updated.");
         }
     }
 
     private void deactivateProduct() {
         Optional<Product> product = io.choose("Deactivate which product?",
-                services.products().getAllProducts(context.sessionId()), texts::adminLine);
+                services.productAdmin().getAllProducts(context.sessionId()), texts::adminLine);
         if (product.isPresent() && io.confirm("Deactivate '" + product.get().getName() + "'?")) {
-            services.products().deactivateProduct(context.sessionId(), product.get().getId());
+            services.productAdmin().deactivateProduct(context.sessionId(), product.get().getId());
             io.println("The product was deactivated. Old orders are not changed.");
         }
     }
@@ -115,7 +115,7 @@ public class AdminCli {
     }
 
     private Optional<Category> chooseCategory() {
-        return io.choose("Category:", services.products().getActiveCategories(), Category::getName);
+        return io.choose("Category:", services.catalog().getActiveCategories(), Category::getName);
     }
 
     private ProductDetails readProductDetails(Optional<ProductDetails> old, Category category) {

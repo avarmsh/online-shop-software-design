@@ -8,17 +8,18 @@ import org.example.model.entity.Customer;
 import org.example.model.vo.Quantity;
 
 /** Keeps the carts and the operations on them. */
-public class CartService {
+public class CartService implements CartProvider {
 
     private final UserService userService;
-    private final ProductService productService;
+    private final ProductLookup productLookup;
     private final Map<String, Cart> cartsByCustomer = new HashMap<>();
 
-    public CartService(UserService userService, ProductService productService) {
+    public CartService(UserService userService, ProductLookup productLookup) {
         this.userService = userService;
-        this.productService = productService;
+        this.productLookup = productLookup;
     }
 
+    @Override
     public Cart getCart(String sessionId) {
         Customer customer = userService.requireCustomer(sessionId);
         return cartsByCustomer.computeIfAbsent(customer.getId(), Cart::new);
@@ -26,7 +27,7 @@ public class CartService {
 
     public CartItem addProduct(String sessionId, String productId, int quantity) {
         Cart cart = getCart(sessionId);
-        return cart.addProduct(productService.getActiveProduct(productId), Quantity.of(quantity));
+        return cart.addProduct(productLookup.getActiveProduct(productId), Quantity.of(quantity));
     }
 
     public void changeQuantity(String sessionId, String productId, int newQuantity) {
@@ -37,6 +38,7 @@ public class CartService {
         getCart(sessionId).removeProduct(productId);
     }
 
+    @Override
     public void clearCart(String sessionId) {
         getCart(sessionId).clear();
     }
