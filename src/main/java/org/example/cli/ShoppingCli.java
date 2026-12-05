@@ -8,7 +8,7 @@ import org.example.model.entity.Order;
 import org.example.model.entity.Payment;
 import org.example.model.entity.Product;
 import org.example.model.enums.OrderStatus;
-import org.example.service.SimulatedPaymentGateway;
+import org.example.service.GatewaySimulation;
 
 /** Cart, checkout, payment, orders and reviews. */
 public class ShoppingCli {
@@ -127,10 +127,9 @@ public class ShoppingCli {
     }
 
     private void chooseSimulatedAnswer() {
-        if (services.gateway() instanceof SimulatedPaymentGateway simulated) {
-            io.choose("Simulated gateway answer:", List.of(SimulatedPaymentGateway.Scenario.values()),
-                            SimulatedPaymentGateway.Scenario::name)
-                    .ifPresent(simulated::setScenario);
+        if (services.gateway() instanceof GatewaySimulation simulation) {
+            io.choose("Simulated gateway answer:", simulation.scenarios(), String::toString)
+                    .ifPresent(simulation::selectScenario);
         }
     }
 
