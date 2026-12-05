@@ -8,11 +8,11 @@ import org.example.model.vo.AddressDetails;
 /** Manages the address book of the logged-in customer. */
 public class AddressService {
 
-    private final UserService userService;
+    private final AccessGuard access;
     private final IdGenerator ids = new IdGenerator("A");
 
-    public AddressService(UserService userService) {
-        this.userService = userService;
+    public AddressService(AccessGuard access) {
+        this.access = access;
     }
 
     public Address addAddress(String sessionId, AddressDetails details, boolean makeDefault) {
@@ -42,6 +42,6 @@ public class AddressService {
     }
 
     private AddressBook bookOf(String sessionId) {
-        return userService.requireCustomer(sessionId).getAddressBook();
+        return access.requireCustomer(sessionId).getAddressBook();
     }
 }

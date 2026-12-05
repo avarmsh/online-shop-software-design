@@ -3,15 +3,15 @@ package org.example.cli;
 import java.util.List;
 import org.example.model.entity.Product;
 import org.example.model.exception.NotFoundException;
-import org.example.service.ProductService;
+import org.example.service.ProductCatalog;
 
-/** Product texts for the terminal (needs the category name, so it asks ProductService). */
+/** Product texts for the terminal (needs the category name, so it asks ProductCatalog). */
 class ProductTexts {
 
-    private final ProductService products;
+    private final ProductCatalog catalog;
 
-    ProductTexts(ProductService products) {
-        this.products = products;
+    ProductTexts(ProductCatalog catalog) {
+        this.catalog = catalog;
     }
 
     String line(Product product) {
@@ -37,7 +37,7 @@ class ProductTexts {
 
     private String categoryName(Product product) {
         try {
-            return products.getCategory(product.getCategoryId()).getName();
+            return catalog.getCategory(product.getCategoryId()).getName();
         } catch (NotFoundException e) {
             return "-";
         }

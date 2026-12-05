@@ -42,11 +42,12 @@ import org.junit.jupiter.api.Test;
 class ScenarioCheckTest {
 
     private static final String PASSWORD = "Passw0rdX";
-
     private SessionService sessions;
     private UserService users;
     private InMemoryNotificationService notifications;
     private AuthService auth;
+    private PasswordResetService passwordReset;
+    private AccessGuard access;
     private AddressService addresses;
     private ProductService products;
     private CartService carts;
@@ -63,25 +64,26 @@ class ScenarioCheckTest {
     @BeforeEach
     void setUp() {
         sessions = new SessionService();
-        users = new UserService(sessions);
+        UserRepository userRepository = new InMemoryUserRepository();
+        access = new AccessService(sessions, userRepository);
+        users = new UserService(userRepository, access);
         notifications = new InMemoryNotificationService();
-        auth = new AuthService(users, sessions, notifications);
-        addresses = new AddressService(users);
-        products = new ProductService(users);
-        carts = new CartService(users, products);
-        orders = new OrderService(users, carts);
-        inventory = new InventoryService(users, products);
-        payments = new PaymentService(orders, products, inventory);
-        reviews = new ReviewService(users, products, orders);
+        auth = new AuthService(userRepository, sessions);
+        passwordReset = new PasswordResetService(userRepository, notifications);
+        addresses = new AddressService(access);
+        products = new ProductService(access);
+        carts = new CartService(access, products);
+        orders = new OrderService(access, carts);
+        inventory = new InventoryService(access, products, products);
+        payments = new PaymentService(orders, inventory);
+        reviews = new ReviewService(access, userRepository, products, orders);
         gateway = new SimulatedPaymentGateway();
 
         users.registerAdmin("Shop Admin", "admin@shop.com", "", "Admin12345");
         adminSession = auth.login("admin@shop.com", "Admin12345").getId();
-        String categoryId = products.createCategory("Digital").getId();
-        laptop = products.createProduct(adminSession, details("Laptop", 1000, 5, categoryId));
+        String categoryId = products.createCategory(adminSession, "Digital").getId();        laptop = products.createProduct(adminSession, details("Laptop", 1000, 5, categoryId));
         phone = products.createProduct(adminSession, details("Phone", 500, 10, categoryId));
     }
-
     // ---------- helpers ----------
 
     private ProductDetails details(String name, long price, int stock, String categoryId) {
@@ -187,8 +189,8 @@ class ScenarioCheckTest {
     @DisplayName("Recover password with a valid link and login with the new password | success")
     void recoverPassword() {
         users.registerCustomer("Ali Rezai", "ali@x.com", "", PASSWORD);
-        auth.requestPasswordReset("ali@x.com");
-        auth.resetPassword(tokenFromLastMessage(), "NewPass123");
+        passwordReset.requestPasswordReset("ali@x.com");
+        passwordReset.resetPassword(tokenFromLastMessage(), "NewPass123");
         assertNotNull(auth.login("ali@x.com", "NewPass123"));
         assertThrows(AuthenticationException.class, () -> auth.login("ali@x.com", PASSWORD));
     }
@@ -197,20 +199,20 @@ class ScenarioCheckTest {
     @DisplayName("Recover password with an expired token | ValidationException")
     void recoverPasswordExpired() {
         users.registerCustomer("Ali Rezai", "ali@x.com", "", PASSWORD);
-        auth.requestPasswordReset("ali@x.com");
+        passwordReset.requestPasswordReset("ali@x.com");
         String token = tokenFromLastMessage();
         assertThrows(ValidationException.class,
-                () -> auth.resetPassword(token, "NewPass123", LocalDateTime.now().plusMinutes(31)));
+                () -> passwordReset.resetPassword(token, "NewPass123", LocalDateTime.now().plusMinutes(31)));
     }
 
     @Test
     @DisplayName("Recover password with a used token | ValidationException")
     void recoverPasswordUsedToken() {
         users.registerCustomer("Ali Rezai", "ali@x.com", "", PASSWORD);
-        auth.requestPasswordReset("ali@x.com");
+        passwordReset.requestPasswordReset("ali@x.com");
         String token = tokenFromLastMessage();
-        auth.resetPassword(token, "NewPass123");
-        assertThrows(ValidationException.class, () -> auth.resetPassword(token, "Another123"));
+        passwordReset.resetPassword(token, "NewPass123");
+        assertThrows(ValidationException.class, () -> passwordReset.resetPassword(token, "Another123"));
     }
 
     // ---------- profile and address ----------

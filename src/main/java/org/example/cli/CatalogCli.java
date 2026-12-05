@@ -22,37 +22,37 @@ public class CatalogCli {
         this.io = io;
         this.services = services;
         this.context = context;
-        this.texts = new ProductTexts(services.products());
+        this.texts = new ProductTexts(services.catalog());
     }
 
     public void browseProducts() {
-        showProducts(services.products().getActiveProducts(), "There are no products yet.");
+        showProducts(services.catalog().getActiveProducts(), "There are no products yet.");
     }
 
     public void searchProducts() {
         String phrase = io.prompt("Search phrase");
-        showProducts(services.products().search(phrase), "No product matches your search.");
+        showProducts(services.catalog().search(phrase), "No product matches your search.");
     }
 
     public void filterAndSort() {
         ProductFilter filter = readFilter();
         Optional<ProductSortOption> sort = io.choose("Sort by:", List.of(ProductSortOption.values()),
                 ProductSortOption::name);
-        showProducts(services.products().filterAndSort(filter, sort.orElse(ProductSortOption.NEWEST)),
+        showProducts(services.catalog().filterAndSort(filter, sort.orElse(ProductSortOption.NEWEST)),
                 "No product matches your filter.");
     }
 
     public void browseCategories() {
-        Optional<Category> category = io.choose("Categories:", services.products().getActiveCategories(),
+        Optional<Category> category = io.choose("Categories:", services.catalog().getActiveCategories(),
                 Category::getName);
         if (category.isPresent()) {
-            showProducts(services.products().getActiveProductsByCategory(category.get().getId()),
+            showProducts(services.catalog().getActiveProductsByCategory(category.get().getId()),
                     "There is no product in this category.");
         }
     }
 
     private ProductFilter readFilter() {
-        Optional<String> categoryId = io.choose("Category (0 for any):", services.products().getActiveCategories(),
+        Optional<String> categoryId = io.choose("Category (0 for any):", services.catalog().getActiveCategories(),
                 Category::getName).map(Category::getId);
         Optional<Money> minPrice = optionalText(io.prompt("Minimum price (empty for any)")).map(Money::parse);
         Optional<Money> maxPrice = optionalText(io.prompt("Maximum price (empty for any)")).map(Money::parse);

@@ -30,7 +30,7 @@ public class AuthCli {
         String identifier = io.prompt("Email or mobile number");
         String password = io.prompt("Password");
         Session session = services.auth().login(identifier, password);
-        User user = services.users().requireLoggedIn(session.getId());
+        User user = services.access().requireLoggedIn(session.getId());
         context.start(session.getId(), user.getFullName(), user.getRole());
         io.println("Welcome, " + user.getFullName() + "!");
     }
@@ -43,12 +43,12 @@ public class AuthCli {
 
     public void recoverPassword() {
         String identifier = io.prompt("Email or mobile number of your account");
-        services.auth().requestPasswordReset(identifier);
-        List<String> messages = services.notifications().sentMessages();
+        services.passwordReset().requestPasswordReset(identifier);
+        List<String> messages = services.messageLog().sentMessages();
         io.println("A reset link was sent (simulated): " + messages.get(messages.size() - 1));
         String token = io.prompt("Enter the token from the link");
         String newPassword = io.prompt("New password (at least 8 characters)");
-        services.auth().resetPassword(token, newPassword);
+        services.passwordReset().resetPassword(token, newPassword);
         io.println("Your password was changed. You can log in now.");
     }
 }
