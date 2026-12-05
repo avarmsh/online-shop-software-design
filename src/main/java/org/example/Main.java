@@ -33,14 +33,14 @@ public final class Main {
         ProductService products = new ProductService(users);
         CartService carts = new CartService(users, products);
         OrderService orders = new OrderService(users, carts);
-        InventoryService inventory = new InventoryService(users, products);
+        InventoryService inventory = new InventoryService(users, products, products);
         PaymentService payments = new PaymentService(orders, products, inventory);
         ReviewService reviews = new ReviewService(users, products, orders);
 
         SampleData.load(users, sessions, products);
 
-        ServiceBundle services = new ServiceBundle(users, auth, passwordReset, addresses, products, carts, orders,
-                payments, reviews, inventory, notifications, new SimulatedPaymentGateway());
+        ServiceBundle services = new ServiceBundle(users, auth, passwordReset, addresses, products, products, carts,
+                orders, payments, reviews, inventory, notifications, new SimulatedPaymentGateway());
         ConsoleIO io = new ConsoleIO(System.in, System.out);
         io.println("Sample accounts: " + SampleData.ADMIN_ID_HINT + " / Admin12345 (admin), "
                 + SampleData.CUSTOMER_ID_HINT + " / Customer123 (customer)");

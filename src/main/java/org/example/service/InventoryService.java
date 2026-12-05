@@ -15,17 +15,20 @@ import org.example.model.vo.OrderItem;
 public class InventoryService {
 
     private final UserService userService;
-    private final ProductService productService;
+    private final ProductLookup productLookup;
+    private final ProductAdministration productAdministration;
     private final List<InventoryLogEntry> log = new ArrayList<>();
     private final IdGenerator ids = new IdGenerator("L");
 
-    public InventoryService(UserService userService, ProductService productService) {
+    public InventoryService(UserService userService, ProductLookup productLookup,
+                            ProductAdministration productAdministration) {
         this.userService = userService;
-        this.productService = productService;
+        this.productLookup = productLookup;
+        this.productAdministration = productAdministration;
     }
 
     public List<Product> viewStock(String sessionId) {
-        return productService.getAllProducts(sessionId);
+        return productAdministration.getAllProducts(sessionId);
     }
 
     public InventoryLogEntry changeStock(String sessionId, String productId, int change) {
@@ -36,7 +39,7 @@ public class InventoryService {
     /** Rejects the payment before the gateway if any item is no longer in stock. */
     public void ensureAvailable(List<OrderItem> items) {
         for (OrderItem item : items) {
-            Product product = productService.getProduct(item.productId());
+            Product product = productLookup.getProduct(item.productId());
             if (product.getStock() < item.quantity().value()) {
                 throw new InsufficientStockException(product.getName(), product.getStock());
             }
@@ -56,7 +59,7 @@ public class InventoryService {
 
     private InventoryLogEntry applyChange(String productId, int change, StockChangeReason reason,
                                           String sourceId) {
-        Product product = productService.getProduct(productId);
+        Product product = productLookup.getProduct(productId);
         int before = product.getStock();
         product.changeStock(change);
         InventoryLogEntry entry = new InventoryLogEntry(ids.next(), productId, reason, sourceId, change,

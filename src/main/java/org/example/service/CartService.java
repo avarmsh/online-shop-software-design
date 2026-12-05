@@ -11,12 +11,12 @@ import org.example.model.vo.Quantity;
 public class CartService {
 
     private final UserService userService;
-    private final ProductService productService;
+    private final ProductLookup productLookup;
     private final Map<String, Cart> cartsByCustomer = new HashMap<>();
 
-    public CartService(UserService userService, ProductService productService) {
+    public CartService(UserService userService, ProductLookup productLookup) {
         this.userService = userService;
-        this.productService = productService;
+        this.productLookup = productLookup;
     }
 
     public Cart getCart(String sessionId) {
@@ -26,7 +26,7 @@ public class CartService {
 
     public CartItem addProduct(String sessionId, String productId, int quantity) {
         Cart cart = getCart(sessionId);
-        return cart.addProduct(productService.getActiveProduct(productId), Quantity.of(quantity));
+        return cart.addProduct(productLookup.getActiveProduct(productId), Quantity.of(quantity));
     }
 
     public void changeQuantity(String sessionId, String productId, int newQuantity) {

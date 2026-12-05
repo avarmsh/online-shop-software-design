@@ -39,7 +39,7 @@ public class ShoppingCli {
     }
 
     private void addProduct() {
-        Optional<Product> product = io.choose("Which product?", services.products().getActiveProducts(),
+        Optional<Product> product = io.choose("Which product?", services.catalog().getActiveProducts(),
                 Product::getName);
         if (product.isPresent()) {
             int quantity = io.promptInt("Quantity");
@@ -135,7 +135,7 @@ public class ShoppingCli {
     }
 
     public void writeReview() {
-        Optional<Product> product = io.choose("Review which product?", services.products().getActiveProducts(),
+        Optional<Product> product = io.choose("Review which product?", services.catalog().getActiveProducts(),
                 Product::getName);
         if (product.isPresent()) {
             int rating = io.promptInt("Rating (1-5)");

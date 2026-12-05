@@ -14,20 +14,20 @@ import org.example.model.vo.Rating;
 public class ReviewService {
 
     private final UserService userService;
-    private final ProductService productService;
+    private final ProductLookup productLookup;
     private final OrderService orderService;
     private final List<Review> reviews = new ArrayList<>();
     private final IdGenerator ids = new IdGenerator("R");
 
-    public ReviewService(UserService userService, ProductService productService, OrderService orderService) {
+    public ReviewService(UserService userService, ProductLookup productLookup, OrderService orderService) {
         this.userService = userService;
-        this.productService = productService;
+        this.productLookup = productLookup;
         this.orderService = orderService;
     }
 
     public Review addReview(String sessionId, String productId, int ratingValue, String comment) {
         Customer customer = userService.requireCustomer(sessionId);
-        Product product = productService.getProduct(productId);
+        Product product = productLookup.getProduct(productId);
         Review review = new Review(ids.next(), productId, customer.getId(), Rating.of(ratingValue), comment,
                 LocalDateTime.now());
         if (!orderService.hasPurchased(customer.getId(), productId)) {
@@ -39,7 +39,7 @@ public class ReviewService {
     }
 
     public List<PublicReview> getPublicReviews(String productId) {
-        productService.getProduct(productId);
+        productLookup.getProduct(productId);
         return reviews.stream()
                 .filter(r -> r.getProductId().equals(productId))
                 .map(r -> r.toPublicReview(userService.getById(r.getCustomerId()).displayAlias()))
